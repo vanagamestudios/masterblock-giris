@@ -1,1 +1,31 @@
-
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Block Master</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+background:linear-gradient(#2b1a6b,#12093a);font-family:system-ui,sans-serif;color:#fff4dc;text-align:center}
+.c{padding:32px;max-width:340px}h1{margin:0 0 12px;font-size:28px;color:#ffd24a}p{opacity:.85;line-height:1.5}
+</style></head><body><div class="c"><h1>Block Master</h1><p id="m">Giriş tamamlanıyor...</p></div>
+<script>
+// Kendi projenin degerlerini yaz (anon anahtar herkese acik olabilir)
+const SUPABASE_URL = "https://cgfqrhpqbrhxttjmncjv.supabase.co";
+const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNnZnFyaHBxYnJoeHR0am1uY2p2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4Nzc1ODIsImV4cCI6MjExMjQ1MzU4Mn0.9PkpCpi_FcTLsgVHOlmJ7Ab7eDR-6sTYVDnUETW-nyU";
+(async () => {
+  const m = document.getElementById("m");
+  try {
+    const code = new URLSearchParams(location.search).get("c") || "";
+    const h = new URLSearchParams(location.hash.slice(1));
+    const at = h.get("access_token"), rt = h.get("refresh_token");
+    if (!code || !at || !rt) throw new Error("missing");
+    history.replaceState(null, "", location.pathname);
+    const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/put_google_handoff", {
+      method: "POST",
+      headers: {"apikey": SUPABASE_ANON, "Authorization": "Bearer " + SUPABASE_ANON, "Content-Type": "application/json"},
+      body: JSON.stringify({p_code: code, p_access: at, p_refresh: rt})
+    });
+    if (!r.ok) throw new Error("rpc " + r.status);
+    m.textContent = "Tamam! Oyuna geri dönebilirsin.";
+  } catch (e) { m.textContent = "Giriş tamamlanamadı. Oyuna dönüp tekrar dene."; }
+})();
+</script></body></html>
