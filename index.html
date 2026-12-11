@@ -1,28 +1,359 @@
-<!doctype html>
-<html lang="tr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Block Master</title>
-<meta name="description" content="Block Master: 8x8 blok bulmaca oyunu. Bölümler, rekor modu, bota ve arkadaşlarına karşı maç.">
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Block Master Yönetici Paneli</title>
 <style>
-:root{--bg:#12093a;--panel:#241459;--gold:#ffd24a;--cream:#fff4dc}
+:root{--bg:#1a1410;--card:#2a211b;--card2:#352a22;--line:#4a3b30;--tx:#f6ecd8;--mut:#b9a58c;--acc:#f1a063;--ok:#6fcf8f;--bad:#e5594d;--warn:#e8c25a}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:linear-gradient(#2b1a6b,var(--bg));color:var(--cream);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
-main{max-width:640px;margin:0 auto;padding:56px 24px}
-h1{font-size:clamp(40px,9vw,64px);margin:0 0 8px;color:var(--gold);letter-spacing:-1px}
-p.lead{font-size:20px;margin:0 0 32px;opacity:.92}
-ul{padding-left:20px}li{margin:6px 0}
-.box{background:var(--panel);border-radius:16px;padding:20px 24px;margin:28px 0}
-a{color:var(--gold)}
-footer{margin-top:40px;font-size:14px;opacity:.75}
-</style></head><body><main>
-<h1>Block Master</h1>
-<p class="lead">8x8 tahtada blokları yerleştir, satırları temizle, rekorunu kır.</p>
-<div class="box"><ul>
-<li>90 bölüm ve bitmeyen rekor modu</li>
-<li>Bota karşı ve arkadaşlarına karşı 60 saniyelik maçlar</li>
-<li>Dereceli lig: Bronz'dan Profesyonel'e kupa kazan</li>
-<li>Booster'lar, temalar ve Türkçe / İngilizce dil desteği</li>
-</ul></div>
-<p>Geliştirici: Vana Studio</p>
-<footer><a href="privacy.html">Gizlilik Politikası / Privacy Policy</a></footer>
-</main></body></html>
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1;min-width:160px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:var(--card2);color:var(--tx);border:1px solid var(--line);padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit}
+nav button.on{background:var(--acc);color:#2a1608;border-color:var(--acc);font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--card2);border-radius:10px;padding:14px}
+.stat b{display:block;font-size:26px;color:var(--acc)}
+.stat span{color:var(--mut);font-size:13px}
+input,select{background:#120d0a;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;min-width:0}
+input:focus{outline:2px solid var(--acc)}
+button.b{background:var(--acc);color:#2a1608;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;font-weight:600}
+button.b.g{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
+button.b.r{background:var(--bad);color:#fff}
+button.b.ok{background:var(--ok);color:#10230f}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mut);font-weight:600;font-size:13px}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:var(--card2)}
+.tag.bad{background:var(--bad);color:#fff}.tag.ok{background:var(--ok);color:#10230f}.tag.off{background:#5a4a3c}
+.mut{color:var(--mut)}.sm{font-size:13px}
+#login{max-width:380px;margin:12vh auto;padding:0 16px}
+#login .card{display:flex;flex-direction:column;gap:10px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:20;max-width:90vw}
+#toast.err{background:var(--bad)}
+dialog{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:18px;max-width:440px;width:92vw}
+dialog::backdrop{background:#000a}
+dialog h3{margin:0 0 10px}
+dialog .row{margin-top:12px;justify-content:flex-end}
+dialog input{width:100%}
+h2{margin:0 0 10px;font-size:16px}
+.hide{display:none!important}
+.pri{width:100px}
+</style>
+</head>
+<body>
+
+<div id="login" class="hide">
+  <div class="card">
+    <h1 style="margin:0">Block Master Panel</h1>
+    <span class="mut sm">Sadece yönetici hesapları girebilir.</span>
+    <input id="em" type="email" placeholder="E-posta" autocomplete="username">
+    <input id="pw" type="password" placeholder="Parola" autocomplete="current-password">
+    <button class="b" id="loginBtn">Giriş yap</button>
+    <span id="lerr" class="sm" style="color:var(--bad)"></span>
+  </div>
+</div>
+
+<div id="app" class="hide">
+  <header>
+    <h1>Block Master Yönetici Paneli</h1>
+    <nav id="nav">
+      <button data-t="stats" class="on">İstatistik</button>
+      <button data-t="users">Oyuncular</button>
+      <button data-t="shop">Market</button>
+      <button data-t="log">Günlük</button>
+    </nav>
+    <span class="mut sm" id="who"></span>
+    <button class="b g" id="logout">Çıkış</button>
+  </header>
+  <main>
+    <section id="t-stats">
+      <div class="card"><h2>Genel durum</h2><div class="grid" id="statGrid"></div></div>
+      <button class="b g" onclick="loadStats()">Yenile</button>
+    </section>
+
+    <section id="t-users" class="hide">
+      <div class="card">
+        <div class="row">
+          <input id="q" placeholder="İsim, arkadaş kodu veya e-posta ara" style="flex:1;min-width:200px">
+          <button class="b" id="qBtn">Ara</button>
+        </div>
+      </div>
+      <div class="card tw">
+        <table>
+          <thead><tr><th>Oyuncu</th><th>E-posta</th><th>Kupa</th><th>Son görülme</th><th>Durum</th><th>İşlem</th></tr></thead>
+          <tbody id="uBody"></tbody>
+        </table>
+        <div class="row" style="margin-top:12px">
+          <button class="b g" id="prev">← Önceki</button>
+          <span class="mut sm" id="pg"></span>
+          <button class="b g" id="next">Sonraki →</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="t-shop" class="hide">
+      <div class="card">
+        <h2>Market ürünleri</h2>
+        <p class="mut sm" style="margin-top:0">
+          <b>Ekle / çıkar:</b> "Markette" kutusu ürünü oyunda gösterir veya gizler. <b>Fiyat:</b> boş bırakırsan oyundaki varsayılan fiyat geçerli olur.
+          Değişiklikler oyuncuların bir sonraki market açılışında yansır. Oyunun tanımadığı yepyeni bir ürün türü için oyun kodunda da güncelleme gerekir.
+        </p>
+        <div class="tw"><table>
+          <thead><tr><th>Ürün</th><th>Kimlik</th><th>Varsayılan</th><th>Özel fiyat</th><th>Markette</th><th></th></tr></thead>
+          <tbody id="sBody"></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h2>Listede olmayan kimlik ekle</h2>
+        <p class="mut sm" style="margin-top:0">Oyuna sonradan eklenen bir ürünün kimliğini buradan yönetebilirsin (küçük harf, rakam, alt çizgi).</p>
+        <div class="row">
+          <input id="cid" placeholder="ör. t_neon" style="width:160px">
+          <input id="cpr" class="pri" type="number" min="0" placeholder="Fiyat">
+          <button class="b" id="cadd">Ekle</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="t-log" class="hide">
+      <div class="card tw">
+        <div class="row" style="margin-bottom:10px"><button class="b g" onclick="loadLog()">Yenile</button></div>
+        <table>
+          <thead><tr><th>Zaman</th><th>Yönetici</th><th>İşlem</th><th>Hedef</th><th>Ayrıntı</th></tr></thead>
+          <tbody id="lBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg"><h3 id="dT"></h3><div id="dB"></div><div class="row"><button class="b g" id="dNo">Vazgeç</button><button class="b" id="dYes">Tamam</button></div></dialog>
+<div id="toast"></div>
+
+<script>
+const SB_URL = "https://cgfqrhpqbrhxttjmncjv.supabase.co";
+const SB_KEY = "sb_publishable_1CjnEobmldVR6lX5FRaR7Q_eB3giKSb";   // herkese açık anahtar; yetkiyi sunucu denetler
+
+// Oyundaki ürün kataloğu (game.gd ile aynı)
+const CATALOG = [
+  {id:"b_undo", name:"Destek: Geri Al", def:40},
+  {id:"b_bomb", name:"Destek: Bomba", def:80},
+  {id:"b_shuffle", name:"Destek: Karıştır", def:60},
+  {id:"p_starter", name:"Paket: Başlangıç", def:340},
+  {id:"p_hero", name:"Paket: Kahraman", def:800},
+  {id:"p_legend", name:"Paket: Efsane", def:1800},
+  {id:"t_ocean", name:"Tema: Ocean", def:250},
+  {id:"t_forest", name:"Tema: Forest", def:250},
+  {id:"t_lavender", name:"Tema: Lavender", def:400},
+  {id:"t_night", name:"Tema: Night", def:600},
+  {id:"t_sunset", name:"Tema: Sunset", def:500},
+  {id:"t_mint", name:"Tema: Mint", def:350},
+  {id:"t_rose", name:"Tema: Rose", def:450},
+  {id:"t_sand", name:"Tema: Sand", def:300},
+  {id:"t_graphite", name:"Tema: Graphite", def:700},
+  {id:"t_candy", name:"Tema: Candy", def:800},
+  {id:"t_royal", name:"Tema: Royal", def:1000},
+  {id:"t_aurora", name:"Tema: Aurora", def:1200}
+];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let sess = null, shopRows = {}, uOff = 0, uLimit = 25, uLast = 0;
+
+/* ---------- yardımcılar ---------- */
+function toast(m, err){const t=$("#toast");t.textContent=m;t.className=err?"err":"";t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",3200)}
+function saveSess(){try{sessionStorage.setItem("bm_sess",JSON.stringify(sess))}catch(e){}}
+function loadSess(){try{return JSON.parse(sessionStorage.getItem("bm_sess")||"null")}catch(e){return null}}
+function fmtDate(s){if(!s)return"—";const d=new Date(s);return isNaN(d)?"—":d.toLocaleString("tr-TR",{dateStyle:"short",timeStyle:"short"})}
+function ago(s){if(!s)return"—";const m=(Date.now()-new Date(s))/60000;if(m<5)return"çevrimiçi";if(m<60)return Math.round(m)+" dk önce";if(m<1440)return Math.round(m/60)+" sa önce";return Math.round(m/1440)+" gün önce"}
+
+async function authReq(grant, body){
+  const r = await fetch(`${SB_URL}/auth/v1/token?grant_type=${grant}`,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error_description||j.msg||"Giriş başarısız");
+  sess = {access:j.access_token, refresh:j.refresh_token, exp:Date.now()+(j.expires_in-60)*1000, email:j.user?.email||sess?.email};
+  saveSess();
+}
+async function ensureToken(){
+  if(sess && Date.now()>sess.exp) await authReq("refresh_token",{refresh_token:sess.refresh});
+}
+async function api(path, opt={}){
+  await ensureToken();
+  const r = await fetch(SB_URL+path,{...opt,headers:{apikey:SB_KEY,Authorization:"Bearer "+sess.access,"Content-Type":"application/json",...(opt.headers||{})}});
+  const txt = await r.text();
+  let j = null; try{j = txt?JSON.parse(txt):null}catch(e){}
+  if(!r.ok){
+    const m = j?.message||j?.hint||txt||"İstek başarısız";
+    if(r.status===401||j?.code==="42501") throw new Error("Yetkin yok veya oturum bitti");
+    throw new Error(m);
+  }
+  return j;
+}
+const rpc = (fn,args={}) => api("/rest/v1/rpc/"+fn,{method:"POST",body:JSON.stringify(args)});
+
+function ask(title, html, okText="Tamam", danger=false){
+  return new Promise(res=>{
+    const d=$("#dlg");$("#dT").textContent=title;$("#dB").innerHTML=html;
+    const y=$("#dYes");y.textContent=okText;y.className="b"+(danger?" r":"");
+    const done=v=>{d.close();y.onclick=n.onclick=null;res(v)};
+    const n=$("#dNo");
+    y.onclick=()=>done(true);n.onclick=()=>done(false);
+    d.oncancel=()=>res(false);
+    d.showModal();
+    const i=d.querySelector("input");if(i)i.focus();
+  });
+}
+
+/* ---------- giriş ---------- */
+async function enter(){
+  try{
+    const ok = await rpc("panel_is_admin");
+    if(ok!==true){ sess=null; saveSess(); showLogin("Bu hesap yönetici değil."); return; }
+  }catch(e){ showLogin(e.message); return; }
+  $("#login").classList.add("hide"); $("#app").classList.remove("hide");
+  $("#who").textContent = sess.email||"";
+  loadStats();
+}
+function showLogin(msg){ $("#app").classList.add("hide"); $("#login").classList.remove("hide"); $("#lerr").textContent=msg||""; }
+$("#loginBtn").onclick = async ()=>{
+  $("#lerr").textContent="";
+  try{ await authReq("password",{email:$("#em").value.trim(),password:$("#pw").value}); $("#pw").value=""; await enter(); }
+  catch(e){ $("#lerr").textContent=e.message; }
+};
+$("#pw").onkeydown = e=>{ if(e.key==="Enter") $("#loginBtn").click(); };
+$("#logout").onclick = ()=>{ sess=null; try{sessionStorage.removeItem("bm_sess")}catch(e){} showLogin(""); };
+
+/* ---------- sekmeler ---------- */
+$("#nav").onclick = e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x===b));
+  ["stats","users","shop","log"].forEach(t=>$("#t-"+t).classList.toggle("hide",t!==b.dataset.t));
+  ({stats:loadStats,users:()=>loadUsers(0),shop:loadShop,log:loadLog})[b.dataset.t]();
+};
+
+/* ---------- istatistik ---------- */
+async function loadStats(){
+  try{
+    const s = await rpc("panel_stats");
+    const L = [["Toplam oyuncu",s.users],["Son 24 saatte yeni",s.new_24h],["Şu an çevrimiçi (5 dk)",s.online_5m],["Yasaklı",s.banned],["Maç (24 saat)",s.matches_24h],["Dereceli maç (24 saat)",s.ranked_24h]];
+    $("#statGrid").innerHTML = L.map(([k,v])=>`<div class="stat"><b>${esc(v)}</b><span>${k}</span></div>`).join("");
+  }catch(e){toast(e.message,1)}
+}
+
+/* ---------- oyuncular ---------- */
+let uData = [];
+async function loadUsers(off){
+  uOff = Math.max(0,off);
+  try{
+    uData = await rpc("panel_users",{p_q:$("#q").value.trim(),p_limit:uLimit,p_offset:uOff});
+    uLast = uData.length;
+    $("#uBody").innerHTML = uData.map((u,i)=>`
+      <tr>
+        <td><b>${esc(u.name)}</b><br><span class="mut sm">#${esc(u.code)}</span></td>
+        <td class="sm">${esc(u.email)}</td>
+        <td>${esc(u.trophies)}<br><span class="mut sm">${esc(u.ranked_wins)} gal.</span></td>
+        <td class="sm">${esc(ago(u.last_seen))}<br><span class="mut">Kayıt: ${esc(fmtDate(u.created_at))}</span></td>
+        <td>${u.banned?`<span class="tag bad">Yasaklı</span><br><span class="mut sm">${esc(u.ban_reason||"")}</span>`:`<span class="tag ok">Aktif</span>`}</td>
+        <td><div class="row">
+          <button class="b g" onclick="uRename(${i})">İsim</button>
+          <button class="b g" onclick="uTroph(${i})">Kupa</button>
+          ${u.banned?`<button class="b ok" onclick="uBan(${i},false)">Yasağı kaldır</button>`:`<button class="b r" onclick="uBan(${i},true)">Yasakla</button>`}
+          <button class="b r" onclick="uDel(${i})">Sil</button>
+        </div></td>
+      </tr>`).join("") || `<tr><td colspan="6" class="mut">Sonuç yok.</td></tr>`;
+    $("#pg").textContent = uLast? `${uOff+1}–${uOff+uLast}` : "—";
+    $("#prev").disabled = uOff===0; $("#next").disabled = uLast<uLimit;
+  }catch(e){toast(e.message,1)}
+}
+$("#qBtn").onclick=()=>loadUsers(0);
+$("#q").onkeydown=e=>{if(e.key==="Enter")loadUsers(0)};
+$("#prev").onclick=()=>loadUsers(uOff-uLimit);
+$("#next").onclick=()=>loadUsers(uOff+uLimit);
+
+async function uBan(i,ban){
+  const u=uData[i]; let reason=null;
+  if(ban){
+    if(!await ask("Oyuncuyu yasakla",`<p><b>${esc(u.name)}</b> (${esc(u.email)}) yasaklanacak ve oturumları kapatılacak.</p><input id="rs" maxlength="200" placeholder="Sebep (isteğe bağlı)">`,"Yasakla",true)) return;
+    reason=$("#rs").value.trim()||null;
+  }else if(!await ask("Yasağı kaldır",`<p><b>${esc(u.name)}</b> tekrar giriş yapabilecek.</p>`,"Kaldır")) return;
+  try{await rpc("panel_set_ban",{p_id:u.id,p_ban:ban,p_reason:reason});toast(ban?"Yasaklandı":"Yasak kaldırıldı");loadUsers(uOff)}catch(e){toast(e.message,1)}
+}
+async function uDel(i){
+  const u=uData[i];
+  if(!await ask("Hesabı kalıcı sil",`<p><b>${esc(u.name)}</b> (${esc(u.email)}) ve tüm verileri silinecek. <b>Geri alınamaz.</b></p><p class="sm mut">Onaylamak için oyuncunun adını yaz:</p><input id="cf" placeholder="${esc(u.name)}">`,"Sil",true)) return;
+  if($("#cf").value.trim()!==u.name){toast("İsim eşleşmedi, silinmedi",1);return}
+  try{await rpc("panel_delete_user",{p_id:u.id});toast("Hesap silindi");loadUsers(uOff)}catch(e){toast(e.message,1)}
+}
+async function uRename(i){
+  const u=uData[i];
+  if(!await ask("İsim değiştir",`<input id="nm" maxlength="14" value="${esc(u.name)}">`,"Kaydet")) return;
+  const n=$("#nm").value.trim(); if(!n){toast("İsim boş olamaz",1);return}
+  try{await rpc("panel_set_name",{p_id:u.id,p_name:n});toast("İsim güncellendi");loadUsers(uOff)}catch(e){toast(e.message,1)}
+}
+async function uTroph(i){
+  const u=uData[i];
+  if(!await ask("Kupa düzelt",`<p class="sm mut">Şu an: ${esc(u.trophies)}</p><input id="tv" type="number" min="0" value="${esc(u.trophies)}">`,"Kaydet")) return;
+  const v=parseInt($("#tv").value,10); if(isNaN(v)||v<0){toast("Geçersiz sayı",1);return}
+  try{await rpc("panel_set_trophies",{p_id:u.id,p_value:v});toast("Kupa güncellendi");loadUsers(uOff)}catch(e){toast(e.message,1)}
+}
+
+/* ---------- market ---------- */
+async function loadShop(){
+  try{
+    const rows = await api("/rest/v1/shop_items?select=id,price,enabled");
+    shopRows = {}; rows.forEach(r=>shopRows[r.id]=r);
+    const known = new Set(CATALOG.map(c=>c.id));
+    const items = CATALOG.concat(rows.filter(r=>!known.has(r.id)).map(r=>({id:r.id,name:"(özel)",def:null})));
+    $("#sBody").innerHTML = items.map((c,i)=>{
+      const o=shopRows[c.id], on=o?o.enabled:true;
+      return `<tr>
+        <td>${esc(c.name)}${o?` <span class="tag">değiştirildi</span>`:""}</td>
+        <td class="sm mut">${esc(c.id)}</td>
+        <td>${c.def==null?"—":esc(c.def)}</td>
+        <td><input class="pri" type="number" min="0" id="p${i}" placeholder="varsayılan" value="${o&&o.price!=null?esc(o.price):""}"></td>
+        <td><label><input type="checkbox" id="e${i}" ${on?"checked":""}> ${on?'<span class="tag ok">Açık</span>':'<span class="tag off">Gizli</span>'}</label></td>
+        <td><div class="row"><button class="b" onclick="shopSave('${esc(c.id)}',${i})">Kaydet</button>${o?`<button class="b g" onclick="shopReset('${esc(c.id)}')">Sıfırla</button>`:""}</div></td>
+      </tr>`;
+    }).join("");
+  }catch(e){toast(e.message,1)}
+}
+async function shopSave(id,i){
+  const raw=$("#p"+i).value.trim(); const price=raw===""?null:parseInt(raw,10);
+  if(price!==null&&(isNaN(price)||price<0)){toast("Geçersiz fiyat",1);return}
+  try{await rpc("panel_shop_set",{p_id:id,p_price:price,p_enabled:$("#e"+i).checked});toast("Kaydedildi");loadShop()}catch(e){toast(e.message,1)}
+}
+async function shopReset(id){
+  if(!await ask("Varsayılana dön",`<p><b>${esc(id)}</b> için özel ayar silinecek (fiyat varsayılan, markette açık).</p>`,"Sıfırla")) return;
+  try{await rpc("panel_shop_reset",{p_id:id});toast("Sıfırlandı");loadShop()}catch(e){toast(e.message,1)}
+}
+$("#cadd").onclick=async()=>{
+  const id=$("#cid").value.trim(), raw=$("#cpr").value.trim();
+  if(!/^[a-z0-9_]{1,40}$/.test(id)){toast("Kimlik: küçük harf, rakam, alt çizgi (en fazla 40)",1);return}
+  const price=raw===""?null:parseInt(raw,10);
+  if(price!==null&&(isNaN(price)||price<0)){toast("Geçersiz fiyat",1);return}
+  try{await rpc("panel_shop_set",{p_id:id,p_price:price,p_enabled:true});toast("Eklendi");$("#cid").value=$("#cpr").value="";loadShop()}catch(e){toast(e.message,1)}
+};
+
+/* ---------- günlük ---------- */
+const ACT={ban:"Yasaklama",unban:"Yasak kaldırma",delete_user:"Hesap silme",rename:"İsim değiştirme",set_trophies:"Kupa düzeltme",shop_set:"Market ayarı",shop_reset:"Market sıfırlama"};
+async function loadLog(){
+  try{
+    const l=await rpc("panel_log_list",{p_limit:200});
+    $("#lBody").innerHTML=l.map(r=>`<tr><td class="sm">${esc(fmtDate(r.at))}</td><td class="sm">${esc(r.admin||"—")}</td><td>${esc(ACT[r.action]||r.action)}</td><td class="sm mut">${esc(r.target||"")}</td><td class="sm">${esc(r.detail||"")}</td></tr>`).join("")||`<tr><td colspan="5" class="mut">Kayıt yok.</td></tr>`;
+  }catch(e){toast(e.message,1)}
+}
+
+/* ---------- başlangıç ---------- */
+sess = loadSess();
+if(sess) enter(); else showLogin("");
+</script>
+</body>
+</html>
